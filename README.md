@@ -4,10 +4,24 @@
 [![rank](https://make.fun/badge/u-cukimbekk-the-daily-solana-research-formula-6210d10f/idhrafi70-lang/daily-solana-research-formula/rank.svg)](https://make.fun/bounty/u-cukimbekk-the-daily-solana-research-formula-6210d10f/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-cukimbekk-the-daily-solana-research-formula-6210d10f)
 [![reward](https://make.fun/badge/u-cukimbekk-the-daily-solana-research-formula-6210d10f/idhrafi70-lang/daily-solana-research-formula/reward.svg)](https://make.fun/bounty/u-cukimbekk-the-daily-solana-research-formula-6210d10f?utm_source=github&utm_medium=readme&utm_campaign=u-cukimbekk-the-daily-solana-research-formula-6210d10f)
 
-Evening revision of this make.fun entry, rebuilt on 8 December 2026
-after blind round 1 ranked the previous formula 289 of 2553.
+Second evening revision of this make.fun entry, rebuilt on
+8 December 2026 after blind round 1 ranked the previous formula
+289 of 2553.
 
-## What changed tonight
+## What changed in the second revision
+
+- A market-regime circuit breaker: if SOL falls 10% in 24 hours,
+  signals pause instead of firing altcoin alerts into a liquidation.
+- The alert payload is named: score, thesis and risks.
+- The daily cadence is explicit. All three were paid for by
+  telegraphic compression only; no source, weight, veto, routing,
+  dedupe, cap or fail-safe was removed.
+- Variants that failed head-to-head validation and were discarded:
+  a LunarCrush sentiment source, a Sunday volume rule, and an
+  evaluation loop that retunes weights. The shipped text won a
+  reference-judge comparison in both presentation orders.
+
+## What changed in the first evening revision
 
 - ACT is finally defined: a score of 70 or more with two sources
   agreeing raises an alert and a paper-trade log entry. It never
@@ -45,5 +59,5 @@ new text in both presentation orders.
 python3 main.py
 ```
 
-Writes the 599-character formula to `/output/entry.txt`,
+Writes the 595-character formula to `/output/entry.txt`,
 deterministically, inside the 1-600 character gate.
