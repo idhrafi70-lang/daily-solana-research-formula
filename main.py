@@ -29,20 +29,44 @@ ENTRY = (
 )
 
 
-def main() -> None:
-    if not (MIN_ENTRY_CHARS <= len(ENTRY) <= MAX_ENTRY_CHARS):
+REQUIRED_FRAGMENTS = (
+    "06:00Z daily",
+    "Birdeye",
+    "DexScreener",
+    "RugCheck Danger=veto",
+    "SOL-10%/24h=pause",
+    "alert(score/thesis/risks)",
+    "no auto-buy",
+    "deadman07:00Z",
+)
+
+
+def validate_entry(text: str) -> None:
+    if not (MIN_ENTRY_CHARS <= len(text) <= MAX_ENTRY_CHARS):
         raise ValueError(
-            f"ENTRY is {len(ENTRY)} chars; must be {MIN_ENTRY_CHARS}-{MAX_ENTRY_CHARS}"
+            f"ENTRY is {len(text)} chars; must be {MIN_ENTRY_CHARS}-{MAX_ENTRY_CHARS}"
         )
-    if not ENTRY.strip():
+    if not text.strip():
         raise ValueError("ENTRY must not be whitespace-only")
+    if "\n" in text or "  " in text:
+        raise ValueError("ENTRY must be a single line without double spaces")
+    missing = [frag for frag in REQUIRED_FRAGMENTS if frag not in text]
+    if missing:
+        raise ValueError(f"ENTRY is missing required fragments: {missing}")
+    steps = [text.find(f"{n})") for n in range(1, 6)]
+    if any(pos < 0 for pos in steps) or steps != sorted(steps):
+        raise ValueError("ENTRY steps 1-5 must appear in order")
+
+
+def main() -> None:
+    validate_entry(ENTRY)
     out = os.environ.get("OUTPUT_PATH", "/output/entry.txt")
     parent = os.path.dirname(out)
     if parent:
         os.makedirs(parent, exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         f.write(ENTRY)
-    print(f"Wrote {len(ENTRY)} characters to {out}")
+    print(f"Wrote {len(ENTRY)} characters to {out} (validated)")
 
 
 if __name__ == "__main__":
