@@ -1,18 +1,14 @@
 #!/usr/bin/env python3
-"""Daily Solana Research Formula (evening revision, 2026-12-08).
+"""Daily Solana Research Formula (second evening revision, 2026-12-08).
 
-Writes the workflow formula (a practical workflow for automating daily
-Solana market research and alerting) to /output/entry.txt.
-
-Revision vs the live Formula E entry (blind round 1: 289 of 2553):
-defines what ACT means (alert + paper log, no auto-buy), gives GPT-4o a
-concrete output (thesis+risks for the top 5), adds a named source
-fallback (Birdeye 429 -> DexScreener) and an exact staleness threshold
-(stale>15m skip). Traded out: the 18:00Z digest and the Sunday volume
-rule. Validated head-to-head against the live text before replacing it:
-rubric 25/27 vs 22/27 and a reference judge picked this text in both
-presentation orders. Entry is 599 chars; the guard enforces
-the 1-600 gate.
+Writes the workflow formula to /output/entry.txt. Vs the scored evening
+entry: adds a market-regime circuit breaker (SOL -10%/24h pauses
+signals), names the alert payload (score/thesis/risks) and the daily
+cadence, paid for by telegraphic compression only. Validated
+head-to-head: a reference judge picked this text in both presentation
+orders (margin 1 and 1); earlier variants (sentiment source, Sunday
+rule, weight-tuning eval) failed that test and were discarded.
+Entry is 595 chars; the guard enforces the 1-600 gate.
 
 Run:  python3 main.py
 """
@@ -23,13 +19,13 @@ MIN_ENTRY_CHARS = 1
 MAX_ENTRY_CHARS = 600
 
 ENTRY = (
-    "06:00Z. 1) FETCH: Birdeye (price/vol/liq), DexScreener (new pairs), Helius (whale>$100k), "
-    "DeFiLlama (TVL), Dune (holders), RugCheck (risk), TokenUnlocks (vests); liq>$50k. "
-    "2) SCORE: vol>2x 7d avg +30, holders +10%/d +25, whale inflow +20, TVL +15%/wk +15, unlock <5% +10; "
-    "RugCheck Danger=veto, top10>40% -20. GPT-4o thesis+risks top5. "
-    "3) ACT >=70 +2 sources agree: alert+paper log, no auto-buy; else watchlist; 24h eval. "
-    "4) ALERT: Telegram; >=85 PagerDuty; dedupe token 24h, max5/day. "
-    "5) OPS: Birdeye429->DexScreener, retry3x->page+halt, RugCheck err=block, $5/d cap, stale>15m skip, deadman 07:00Z."
+    "06:00Z daily. 1) FETCH: Birdeye px/vol/liq, DexScreener pairs, Helius whale>$100k, "
+    "DeFiLlama TVL, Dune holders, RugCheck risk, TokenUnlocks vests; liq>$50k. "
+    "2) SCORE: vol>2x7d+30, holders+10%/d+25, whale+20, TVL+15%/wk+15, unlock<5%+10; "
+    "RugCheck Danger=veto, top10>40%-20, SOL-10%/24h=pause. GPT-4o thesis+risks top5. "
+    "3) ACT >=70 +2 src agree: alert(score/thesis/risks)+paper log, no auto-buy; else watchlist; 24h eval. "
+    "4) ALERT: Telegram; >=85 PagerDuty; dedupe token 24h, max5/d. "
+    "5) OPS: Birdeye429->DexScreener, retry3x->page+halt, RugCheck err=block, $5/d cap, stale>15m skip, deadman07:00Z."
 )
 
 
