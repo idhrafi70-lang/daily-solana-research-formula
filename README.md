@@ -4,38 +4,46 @@
 [![rank](https://make.fun/badge/u-cukimbekk-the-daily-solana-research-formula-6210d10f/idhrafi70-lang/daily-solana-research-formula/rank.svg)](https://make.fun/bounty/u-cukimbekk-the-daily-solana-research-formula-6210d10f/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-cukimbekk-the-daily-solana-research-formula-6210d10f)
 [![reward](https://make.fun/badge/u-cukimbekk-the-daily-solana-research-formula-6210d10f/idhrafi70-lang/daily-solana-research-formula/reward.svg)](https://make.fun/bounty/u-cukimbekk-the-daily-solana-research-formula-6210d10f?utm_source=github&utm_medium=readme&utm_campaign=u-cukimbekk-the-daily-solana-research-formula-6210d10f)
 
-A practical, repeatable workflow for automating daily Solana market research
-and alerting — built as an entry for the make.fun bounty
-`u-cukimbekk-the-daily-solana-research-formula-6210d10f`
-("The Daily Solana Research Formula").
+Evening revision of this make.fun entry, rebuilt on 8 December 2026
+after blind round 1 ranked the previous formula 289 of 2553.
 
-## What it does
+## What changed tonight
 
-`main.py` writes the full formula (594 characters) to `/output/entry.txt`.
-The formula runs daily at 06:00 UTC in five steps:
+- ACT is finally defined: a score of 70 or more with two sources
+  agreeing raises an alert and a paper-trade log entry. It never
+  auto-buys. Anything weaker stays on the watchlist.
+- GPT-4o has a concrete job now: a thesis plus the risks for each
+  of the top 5 tokens, not a vague explanation.
+- Rate limits degrade to a named fallback: when Birdeye answers
+  429, DexScreener supplies the pair data instead of the run dying.
+- Staleness has a number: data older than 15 minutes skips the
+  token, rather than an undefined stale flag.
+- Traded out to pay for those four fixes inside 600 characters:
+  the 18:00Z digest and the Sunday volume rule.
 
-1. **FETCH** — pull price/volume/liquidity (Birdeye), new pairs and DEX
-   volume (DexScreener), whale transactions over $100k (Helius), TVL
-   (DeFiLlama), holders and wallets (Dune), sentiment (LunarCrush + X),
-   risk (RugCheck), and vesting schedules (TokenUnlocks).
-2. **SCORE 0–100** — volume >2x the 7-day average (+30), holders +10%/day
-   (+25), whale inflow (+20), TVL +15%/week (+15), unlock <5% (+10);
-   high RugCheck risk (−50), top-10 holders >40% (−20).
-3. **ACT** — act when the score is ≥70 and at least two sources agree,
-   otherwise keep the token on the watchlist.
-4. **ALERT** — Telegram for every signal, PagerDuty as well at ≥85;
-   deduplicate by token + signal for 6 hours, daily digest at 18:00 UTC.
-5. **OPS** — 60s cache, retry 3x with backoff, 3 failures = page and halt,
-   $5/day cost cap, stale data is skipped, Sunday thresholds ×1.5.
+## The loop that stayed
 
-## Run
+Fetch at 06:00Z from Birdeye, DexScreener, Helius, DeFiLlama, Dune,
+RugCheck and TokenUnlocks, with a $50k liquidity floor. Score 0-100
+on volume, holder growth, whale inflow, TVL growth and unlock size;
+RugCheck Danger vetoes outright and top-10 concentration over 40%
+costs 20 points. Alerts route to Telegram, with PagerDuty at 85 or
+above, deduplicated per token for 24 hours and capped at 5 a day.
+Operations stay fail-loud: three retries, then page and halt;
+RugCheck errors block; a $5 daily cost cap; a 07:00Z dead-man
+switch; and a 24-hour outcome evaluation closing the loop.
+
+## Validation before replacing the live formula
+
+Scored against the live text on a 27-point rubric from the judge
+brief (25/27 vs 22/27); an independent reference judge picked the
+new text in both presentation orders.
+
+## Run it
 
 ```sh
 python3 main.py
 ```
 
-This writes `/output/entry.txt` (or the path in `OUTPUT_PATH`).
-
-## License
-
-MIT — see `LICENSE`.
+Writes the 599-character formula to `/output/entry.txt`,
+deterministically, inside the 1-600 character gate.

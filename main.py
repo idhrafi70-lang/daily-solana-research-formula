@@ -46,6 +46,7 @@ def main() -> None:
         os.makedirs(parent, exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         f.write(ENTRY)
+    print(f"Wrote {len(ENTRY)} characters to {out}")
 
 
 if __name__ == "__main__":
